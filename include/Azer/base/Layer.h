@@ -1,7 +1,5 @@
 #pragma once
 
-#include <vulkan/vulkan_handles.hpp>
-
 #include "Base.h"
 #include "Event.h"
 

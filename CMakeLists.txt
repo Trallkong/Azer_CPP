@@ -5,43 +5,46 @@ set(CMAKE_CXX_STANDARD 26)
 
 find_package(Vulkan REQUIRED)
 
-add_executable(Azer
-        main.cpp
-        base/Base.h
-        base/Logger.h
-        base/Window.h
-        base/Window.cpp
-        base/Application.h
-        base/Application.cpp
-        base/Event.h
-        base/GLFW_EventBridge.h
-        base/Layer.h
-        base/LayerStack.h
-        base/LayerStack.cpp
+add_library(Azer STATIC
 
-        renderer/RendererAPI.h
-        renderer/RendererAPI.cpp
-        renderer/VertexBuffer.h
-        renderer/VertexBuffer.cpp
-        renderer/RendererCommand.h
-        renderer/RendererContext.h
-        renderer/RendererContext.cpp
-        renderer/Renderer.h
-        renderer/Shader.h
-        renderer/Shader.cpp
+        include/Azer/EntryPoint.h
+        include/Azer/Azer.h
+        include/Azer/base/Application.h
+        include/Azer/base/Base.h
+        include/Azer/base/Event.h
+        include/Azer/base/Layer.h
+        include/Azer/base/Logger.h
+        include/Azer/base/Window.h
 
-        backends/vulkan/VulkanVertexBuffer.h
-        backends/vulkan/VulkanVertexBuffer.cpp
-        backends/vulkan/VulkanRendererContext.h
-        backends/vulkan/VulkanRendererContext.cpp
-        backends/vulkan/VulkanRendererCommand.h
-        backends/vulkan/VulkanRendererCommand.cpp
-        backends/vulkan/VulkanRendererAPI.h
-        backends/vulkan/VulkanRendererAPI.cpp
-        backends/vulkan/VulkanGraphicsPipeline.h
-        backends/vulkan/VulkanGraphicsPipeline.cpp
-        backends/vulkan/VulkanShader.h
-        backends/vulkan/VulkanShader.cpp
+        src/base/Application.cpp
+        src/base/GLFW_EventBridge.h
+        src/base/LayerStack.h
+        src/base/LayerStack.cpp
+        src/base/Window.cpp
+
+        src/renderer/RendererAPI.h
+        src/renderer/RendererAPI.cpp
+        src/renderer/VertexBuffer.h
+        src/renderer/VertexBuffer.cpp
+        src/renderer/RendererCommand.h
+        src/renderer/RendererContext.h
+        src/renderer/RendererContext.cpp
+        src/renderer/Renderer.h
+        include/Azer/renderer/Shader.h
+        src/renderer/Shader.cpp
+
+        src/backends/vulkan/VulkanVertexBuffer.h
+        src/backends/vulkan/VulkanVertexBuffer.cpp
+        src/backends/vulkan/VulkanRendererContext.h
+        src/backends/vulkan/VulkanRendererContext.cpp
+        src/backends/vulkan/VulkanRendererCommand.h
+        src/backends/vulkan/VulkanRendererCommand.cpp
+        src/backends/vulkan/VulkanRendererAPI.h
+        src/backends/vulkan/VulkanRendererAPI.cpp
+        src/backends/vulkan/VulkanGraphicsPipeline.h
+        src/backends/vulkan/VulkanGraphicsPipeline.cpp
+        src/backends/vulkan/VulkanShader.h
+        src/backends/vulkan/VulkanShader.cpp
 )
 
 add_subdirectory(vendor)
@@ -50,10 +53,14 @@ target_link_libraries(Azer PRIVATE Vulkan::Vulkan vendor)
 if(MINGW)
     target_link_libraries(Azer PRIVATE stdc++exp)
 endif()
-target_include_directories(Azer PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/
-    ${CMAKE_CURRENT_SOURCE_DIR}/base
-    ${CMAKE_CURRENT_SOURCE_DIR}/backends
-    ${CMAKE_CURRENT_SOURCE_DIR}/backends/vulkan
-    ${CMAKE_CURRENT_SOURCE_DIR}/renderer
+target_include_directories(Azer
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/Azer
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/Azer/base
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/Azer/renderer
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/base
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/backends
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/backends/vulkan
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/renderer
 )

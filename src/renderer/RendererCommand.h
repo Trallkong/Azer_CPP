@@ -2,7 +2,7 @@
 
 #include "../base/Base.h"
 #include "RendererAPI.h"
-#include "Shader.h"
+#include "../../include/Azer/renderer/Shader.h"
 
 namespace Azer {
 

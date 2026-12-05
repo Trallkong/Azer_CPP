@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Shader.h"
+#include "../../include/Azer/renderer/Shader.h"
 #include "../base/Base.h"
 #include "VertexBuffer.h"
 #include "glm/glm.hpp"

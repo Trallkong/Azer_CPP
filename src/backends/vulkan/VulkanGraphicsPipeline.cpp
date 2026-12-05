@@ -115,8 +115,8 @@ namespace Azer {
         pipelineDynamicStateCreateInfo.pDynamicStates = dynamicStates.data();
 
         // 着色器阶段
-        auto vertCode = ReadSpvFile(R"(E:\Projects\GameEngine\Azer\shaders\vert.spv)");
-        auto fragCode = ReadSpvFile(R"(E:\Projects\GameEngine\Azer\shaders\frag.spv)");
+        auto vertCode = ReadSpvFile(R"(E:\Projects\GameEngine\Azer_Dev\Sandbox\assets\shaders\vert.spv)");
+        auto fragCode = ReadSpvFile(R"(E:\Projects\GameEngine\Azer_Dev\Sandbox\assets\shaders\frag.spv)");
 
         vk::ShaderModule vertShaderModule = CreateShaderModule(device, vertCode);
         vk::ShaderModule fragShaderModule = CreateShaderModule(device, fragCode);

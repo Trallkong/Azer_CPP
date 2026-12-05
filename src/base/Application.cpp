@@ -4,8 +4,12 @@
 #include <GLFW/glfw3.h>
 
 #include "GLFW_EventBridge.h"
+#include "RendererContext.h"
 #include "Renderer.h"
+#include "LayerStack.h"
 #include "VulkanGraphicsPipeline.h"
+#include "VertexBuffer.h"
+
 
 namespace Azer {
 
@@ -14,6 +18,8 @@ namespace Azer {
     Application::Application() {
 
         s_Instance = this;
+
+        m_LayerStack = MakeScope<LayerStack>();
 
         WindowAttributes window_attributes{};
         m_Window = MakeScope<Window>(window_attributes);
@@ -85,8 +91,8 @@ namespace Azer {
         }
     }
 
-    void Application::PushLayer(Layer* layer) {
+    void Application::PushLayer(Layer* layer) const {
         layer->OnAttached();
-        m_LayerStack.PushLayer(layer);
+        m_LayerStack->PushLayer(layer);
     }
 }

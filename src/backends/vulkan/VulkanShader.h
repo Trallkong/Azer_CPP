@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Shader.h"
+#include "../../../include/Azer/renderer/Shader.h"
 #include "VulkanGraphicsPipeline.h"
 
 namespace vk {

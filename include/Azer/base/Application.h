@@ -1,24 +1,26 @@
 #pragma once
+
 #include "Base.h"
-#include "RendererContext.h"
 #include "Window.h"
 #include "Event.h"
-#include "LayerStack.h"
 #include "Shader.h"
 
-#include "VertexBuffer.h"
-
 namespace Azer {
+
+    class Layer;
+    class RendererContext;
+    class LayerStack;
+    class VertexBuffer;
 
     class Application
     {
     public:
         Application();
-        ~Application();
+        virtual ~Application();
 
         void Run();
 
-        void PushLayer(Layer* layer);
+        void PushLayer(Layer* layer) const;
 
         [[nodiscard]] EventBus<>& GetEventBus() { return m_EventBus; }
 
@@ -37,6 +39,8 @@ namespace Azer {
         Ref<VertexBuffer> m_VertexBuffer;
         Ref<Shader> m_Shader;
 
-        LayerStack m_LayerStack;
+        Scope<LayerStack> m_LayerStack;
     };
+
+    Application* CreateApplication();
 }

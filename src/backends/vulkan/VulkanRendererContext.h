@@ -5,8 +5,8 @@
 #include <vulkan/vulkan.hpp>
 #include <GLFW/glfw3.h>
 
-#include "../../base/Base.h"
-#include "../../renderer/RendererContext.h"
+#include "Base.h"
+#include "RendererContext.h"
 
 namespace Azer {
 

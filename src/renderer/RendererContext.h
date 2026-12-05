@@ -1,5 +1,5 @@
 #pragma once
-#include "../base/Base.h"
+#include "Base.h"
 #include "glfw3.h"
 
 namespace Azer {
