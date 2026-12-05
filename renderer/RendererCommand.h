@@ -4,7 +4,7 @@
 #include "RendererAPI.h"
 #include "Shader.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     class RendererCommand
     {
@@ -39,6 +39,10 @@ namespace SimpleVulkanRenderer {
 
         static void SetShader(const Ref<Shader>& shader) {
             s_RendererAPI->SetShader(shader);
+        }
+
+        static void SetViewport(const uint32_t x, const uint32_t y, const uint32_t width, const uint32_t height) {
+            s_RendererAPI->SetViewport(x, y, width, height);
         }
 
     private:

@@ -2,9 +2,11 @@
 
 #include "VulkanRendererContext.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
-    VulkanVertexBuffer::VulkanVertexBuffer(void *data, const uint32_t size) {
+    VulkanVertexBuffer::VulkanVertexBuffer(void *data, const uint32_t size)
+        : m_Size(size)
+    {
         vk::BufferCreateInfo bufferCreateInfo{};
         bufferCreateInfo.queueFamilyIndexCount = 1;
         const uint32_t familyIndex = VulkanRendererContext::Get().GetQueueFamilyIndex();

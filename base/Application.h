@@ -7,7 +7,7 @@
 
 #include "VertexBuffer.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     class Application
     {
@@ -16,6 +16,8 @@ namespace SimpleVulkanRenderer {
         ~Application();
 
         void Run();
+
+        [[nodiscard]] EventBus<>& GetEventBus() { return m_EventBus; }
 
         static Application* Get() { return s_Instance; }
     private:
@@ -27,6 +29,7 @@ namespace SimpleVulkanRenderer {
         EventBus<> m_EventBus;
 
         bool m_IsRunning = true;
+        bool m_Minimized = false;
 
         Ref<VertexBuffer> m_VertexBuffer;
         Ref<Shader> m_Shader;

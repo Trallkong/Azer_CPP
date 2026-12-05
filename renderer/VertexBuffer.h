@@ -4,7 +4,7 @@
 
 #include "../base/Base.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     class VertexBuffer
     {

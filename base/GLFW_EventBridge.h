@@ -4,7 +4,7 @@
 
 #include "Event.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     class GlfwEventBridge
     {

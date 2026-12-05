@@ -2,7 +2,7 @@
 #include "../base/Base.h"
 #include "glfw3.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     class RendererContext
     {

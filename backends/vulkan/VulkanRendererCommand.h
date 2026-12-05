@@ -4,7 +4,7 @@
 
 #include "glm/vec4.hpp"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     class VulkanRendererCommand
     {

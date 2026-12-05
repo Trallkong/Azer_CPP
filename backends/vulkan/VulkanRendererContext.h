@@ -8,7 +8,7 @@
 #include "../../base/Base.h"
 #include "../../renderer/RendererContext.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     class VulkanRendererContext : public RendererContext
     {
@@ -20,16 +20,20 @@ namespace SimpleVulkanRenderer {
         VulkanRendererContext(const VulkanRendererContext&) = delete;
         VulkanRendererContext& operator=(const VulkanRendererContext&) = delete;
 
-        [[nodiscard]] vk::PhysicalDevice GetPhysicalDevice() const { return m_PhysicalDevice; }
-        [[nodiscard]] vk::Device GetDevice() const { return m_Device; }
-        [[nodiscard]] vk::Queue GetGraphicsQueue() const { return m_GraphicsQueue; }
-        [[nodiscard]] vk::SwapchainKHR GetSwapChain() const { return m_SwapChain; }
-        [[nodiscard]] vk::RenderPass GetDefaultRenderPass() const { return m_DefaultRenderPass; }
-        [[nodiscard]] vk::Framebuffer GetSwapChainFramebuffer(const uint32_t imageIndex) const { return m_SwapChainFramebuffers[imageIndex]; }
-        [[nodiscard]] vk::Image GetSwapChainImage(const uint32_t imageIndex) const { return m_SwapChainImages[imageIndex]; }
-        [[nodiscard]] uint32_t GetQueueFamilyIndex() const { return m_QueueFamilyIndex; }
+        [[nodiscard]] vk::PhysicalDevice    GetPhysicalDevice()     const { return m_PhysicalDevice; }
+        [[nodiscard]] vk::Device            GetDevice()             const { return m_Device; }
+        [[nodiscard]] vk::Queue             GetGraphicsQueue()      const { return m_GraphicsQueue; }
+        [[nodiscard]] vk::SwapchainKHR      GetSwapChain()          const { return m_SwapChain; }
+        [[nodiscard]] vk::RenderPass        GetDefaultRenderPass()  const { return m_DefaultRenderPass; }
+        [[nodiscard]] vk::Framebuffer       GetSwapChainFramebuffer(const uint32_t imageIndex) const { return m_SwapChainFramebuffers[imageIndex]; }
+        [[nodiscard]] vk::Image             GetSwapChainImage(const uint32_t imageIndex) const { return m_SwapChainImages[imageIndex]; }
+        [[nodiscard]] uint32_t              GetSwapChainImageCount()    const { return m_SwapChainImages.size(); }
+        [[nodiscard]] vk::Extent2D          GetSwapChainExtent()        const { return m_SwapChainExtent; }
+        [[nodiscard]] uint32_t              GetQueueFamilyIndex()       const { return m_QueueFamilyIndex; }
+        [[nodiscard]] vk::CommandPool       GetCommandPool()            const { return m_CommandPool; }
 
         [[nodiscard]] vk::CommandBuffer AcquireCommandBuffer() const;
+        void RecreateSwapChain();
 
         static VulkanRendererContext& Get() { return *s_Instance; }
     private:
@@ -43,13 +47,16 @@ namespace SimpleVulkanRenderer {
 
         void CreateDevice();
 
-        void CreateSwapChain();
+        void CreateSwapChain(bool recreate = false);
+
+        void UpdateSwapChainImages();
 
         void CreateDefaultRenderPass();
 
         void CreateFramebuffers();
 
         void CreateCommandPool();
+
     private:
         static VulkanRendererContext* s_Instance;
 
@@ -60,6 +67,7 @@ namespace SimpleVulkanRenderer {
         vk::Queue m_GraphicsQueue;
         vk::SurfaceKHR m_Surface;
         vk::SwapchainKHR m_SwapChain;
+        vk::Extent2D m_SwapChainExtent;
         vk::RenderPass m_DefaultRenderPass;
         std::vector<vk::Image> m_SwapChainImages;
         std::vector<vk::ImageView> m_SwapChainImageViews;

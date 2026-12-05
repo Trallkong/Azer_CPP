@@ -2,7 +2,7 @@
 
 #include "VulkanVertexBuffer.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     Ref<VertexBuffer> VertexBuffer::Create(void *data, uint32_t size) {
         return MakeRef<VulkanVertexBuffer>(data, size);

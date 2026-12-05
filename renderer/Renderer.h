@@ -2,7 +2,7 @@
 
 #include "RendererCommand.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     class Renderer
     {

@@ -1,12 +1,12 @@
 #include "VulkanRendererContext.h"
 
-#include "../../base/Logger.h"
+#include "Logger.h"
 
 #include <GLFW/glfw3.h>
 
 #include "Window.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     VulkanRendererContext* VulkanRendererContext::s_Instance = nullptr;
 
@@ -18,6 +18,7 @@ namespace SimpleVulkanRenderer {
         PickPhysicalDevice();
         CreateDevice();
         CreateSwapChain();
+        UpdateSwapChainImages();
         CreateDefaultRenderPass();
         CreateFramebuffers();
         CreateCommandPool();
@@ -62,6 +63,20 @@ namespace SimpleVulkanRenderer {
         cmdBuffers.resize(1);
         vkAllocateCommandBuffers(m_Device, &cmdBufferAllocateInfo, cmdBuffers.data());
         return cmdBuffers[0];
+    }
+
+    void VulkanRendererContext::RecreateSwapChain() {
+        m_Device.waitIdle();
+
+        CreateSwapChain(true);
+
+        UpdateSwapChainImages();
+
+        for (const auto& framebuffer : m_SwapChainFramebuffers) {
+            m_Device.destroyFramebuffer(framebuffer);
+        }
+        m_SwapChainFramebuffers.clear();
+        CreateFramebuffers();
     }
 
     bool VulkanRendererContext::IsInstanceLayerAvailable(const char *name) {
@@ -198,17 +213,20 @@ namespace SimpleVulkanRenderer {
         m_GraphicsQueue = m_Device.getQueue(m_QueueFamilyIndex, 0);
     }
 
-    void VulkanRendererContext::CreateSwapChain() {
+    void VulkanRendererContext::CreateSwapChain(const bool recreate) {
+        int width, height;
+        glfwGetFramebufferSize(static_cast<GLFWwindow*>(Window::Get()->GetWindowHandle()), &width, &height);
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+
         vk::SwapchainCreateInfoKHR createInfo{};
+        if (recreate) {
+            createInfo.oldSwapchain = m_SwapChain;
+        }
         createInfo.presentMode = vk::PresentModeKHR::eFifo;
         createInfo.imageFormat = vk::Format::eR8G8B8A8Unorm;
         createInfo.imageColorSpace = vk::ColorSpaceKHR::eSrgbNonlinear;
-
-        const auto windowAttributes = Window::Get()->GetWindowAttributes();
-        createInfo.imageExtent = vk::Extent2D{
-            windowAttributes.width, windowAttributes.height
-        };
-        createInfo.minImageCount = 2;
         createInfo.imageUsage = vk::ImageUsageFlagBits::eColorAttachment;
         createInfo.compositeAlpha = vk::CompositeAlphaFlagBitsKHR::eOpaque;
         createInfo.surface = m_Surface;
@@ -217,8 +235,27 @@ namespace SimpleVulkanRenderer {
         vkGetPhysicalDeviceSurfaceCapabilitiesKHR(m_PhysicalDevice, m_Surface, &surfaceCapabilities);
 
         createInfo.imageArrayLayers = surfaceCapabilities.maxImageArrayLayers;
+        createInfo.imageExtent = surfaceCapabilities.currentExtent;
+        createInfo.minImageCount = surfaceCapabilities.minImageCount;
 
-        m_SwapChain = m_Device.createSwapchainKHR(createInfo);
+        const auto newSwapChain = m_Device.createSwapchainKHR(createInfo);
+        if (recreate) {
+            m_Device.waitIdle();
+            m_Device.destroySwapchainKHR(m_SwapChain);
+            m_SwapChain = newSwapChain;
+        } else {
+            m_SwapChain = newSwapChain;
+        }
+
+        m_SwapChainExtent = surfaceCapabilities.currentExtent;
+    }
+
+    void VulkanRendererContext::UpdateSwapChainImages() {
+        m_Device.waitIdle();
+        for (const auto& imageView : m_SwapChainImageViews) {
+            m_Device.destroyImageView(imageView);
+        }
+        m_SwapChainImageViews.clear();
 
         m_SwapChainImages = m_Device.getSwapchainImagesKHR(m_SwapChain);
 
@@ -269,10 +306,8 @@ namespace SimpleVulkanRenderer {
             framebufferCreateInfo.attachmentCount = 1;
             framebufferCreateInfo.pAttachments = &m_SwapChainImageView;
 
-            const auto windowAttributes = Window::Get()->GetWindowAttributes();
-
-            framebufferCreateInfo.width = windowAttributes.width;
-            framebufferCreateInfo.height = windowAttributes.height;
+            framebufferCreateInfo.width = m_SwapChainExtent.width;
+            framebufferCreateInfo.height = m_SwapChainExtent.height;
             framebufferCreateInfo.layers = 1;
 
             auto framebuffer = m_Device.createFramebuffer(framebufferCreateInfo);
@@ -281,6 +316,8 @@ namespace SimpleVulkanRenderer {
     }
 
     void VulkanRendererContext::CreateCommandPool() {
-        m_CommandPool = m_Device.createCommandPool({});
+        vk::CommandPoolCreateInfo commandPoolCreateInfo{};
+        commandPoolCreateInfo.flags = vk::CommandPoolCreateFlagBits::eResetCommandBuffer;
+        m_CommandPool = m_Device.createCommandPool(commandPoolCreateInfo);
     }
 }

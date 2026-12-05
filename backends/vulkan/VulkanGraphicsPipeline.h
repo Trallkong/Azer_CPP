@@ -3,7 +3,7 @@
 #include <filesystem>
 #include <vulkan/vulkan.hpp>
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     struct Vertex
     {

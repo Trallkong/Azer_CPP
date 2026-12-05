@@ -1,11 +1,117 @@
 #pragma once
 
-#include <variant>
-
+#include <concepts>
+#include <cstddef>
 #include <functional>
-#include <inplace_vector>
+#include <memory>
+#include <new>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+#include <variant>
+#include <vector>
 
-namespace SimpleVulkanRenderer {
+#if __has_include(<inplace_vector>)
+#include <inplace_vector>
+#endif
+
+namespace Azer {
+
+    namespace detail {
+#ifdef __cpp_lib_inplace_vector
+        template<typename T, std::size_t Capacity>
+        using InplaceVector = std::inplace_vector<T, Capacity>;
+#else
+        template<typename T, std::size_t Capacity>
+        class InplaceVector
+        {
+        public:
+            InplaceVector() = default;
+
+            ~InplaceVector() {
+                clear();
+            }
+
+            InplaceVector(const InplaceVector& other) {
+                for (const auto& elem : other) {
+                    try_push_back(elem);
+                }
+            }
+
+            InplaceVector& operator=(const InplaceVector& other) {
+                if (this != &other) {
+                    clear();
+                    for (const auto& elem : other) {
+                        try_push_back(elem);
+                    }
+                }
+                return *this;
+            }
+
+            InplaceVector(InplaceVector&& other) noexcept(std::is_nothrow_move_constructible_v<T>) {
+                for (auto& elem : other) {
+                    try_push_back(std::move(elem));
+                }
+                other.clear();
+            }
+
+            InplaceVector& operator=(InplaceVector&& other) noexcept(std::is_nothrow_move_constructible_v<T>) {
+                if (this != &other) {
+                    clear();
+                    for (auto& elem : other) {
+                        try_push_back(std::move(elem));
+                    }
+                    other.clear();
+                }
+                return *this;
+            }
+
+            T* try_push_back(const T& value) {
+                if (size_ >= Capacity) {
+                    return nullptr;
+                }
+                T* ptr = std::construct_at(data() + size_, value);
+                ++size_;
+                return ptr;
+            }
+
+            T* try_push_back(T&& value) {
+                if (size_ >= Capacity) {
+                    return nullptr;
+                }
+                T* ptr = std::construct_at(data() + size_, std::move(value));
+                ++size_;
+                return ptr;
+            }
+
+            void clear() noexcept {
+                std::destroy_n(data(), size_);
+                size_ = 0;
+            }
+
+            T* data() noexcept {
+                return std::launder(reinterpret_cast<T*>(storage_));
+            }
+
+            const T* data() const noexcept {
+                return std::launder(reinterpret_cast<const T*>(storage_));
+            }
+
+            T* begin() noexcept { return data(); }
+            T* end() noexcept { return data() + size_; }
+            const T* begin() const noexcept { return data(); }
+            const T* end() const noexcept { return data() + size_; }
+
+            std::size_t size() const noexcept { return size_; }
+            bool empty() const noexcept { return size_ == 0; }
+            static constexpr std::size_t capacity() noexcept { return Capacity; }
+
+        private:
+            alignas(T) std::byte storage_[Capacity > 0 ? Capacity * sizeof(T) : 1];
+            std::size_t size_ = 0;
+        };
+#endif
+    }
 
     struct WindowResize { int width; int height; };
     struct WindowClose  {};
@@ -55,14 +161,14 @@ namespace SimpleVulkanRenderer {
 
         template<typename E>
         bool Enqueue(E&& event) {
-            return queue_.try_push_back(Event{std::forward<E>(event)}).has_value();
+            return queue_.try_push_back(Event{std::forward<E>(event)}) != nullptr;
         }
 
         template<typename E>
         void emit(const E& event) {
             for (auto& listener : get_listeners<E>()) {
                 if (listener(event)) {
-                    break;;
+                    break;
                 }
             }
         }
@@ -76,9 +182,14 @@ namespace SimpleVulkanRenderer {
             queue_.clear();
         }
 
+#ifdef __cpp_lib_function_ref
         void InspectQueue(std::function_ref<void(const Event&)> inspector) const {
+#else
+        template<std::invocable<const Event&> F>
+        void InspectQueue(F&& inspector) const {
+#endif
             for (const auto& event : queue_) {
-                inspector(event);
+                std::invoke(inspector, event);
             }
         }
 
@@ -95,6 +206,6 @@ namespace SimpleVulkanRenderer {
         }
 
         ListenerStorage listeners_;
-        std::inplace_vector<Event, MaxQueueSize> queue_;
+        detail::InplaceVector<Event, MaxQueueSize> queue_;
     };
 }

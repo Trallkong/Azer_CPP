@@ -5,8 +5,9 @@
 
 #include "GLFW_EventBridge.h"
 #include "Renderer.h"
+#include "VulkanGraphicsPipeline.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     Application* Application::s_Instance = nullptr;
 
@@ -28,10 +29,19 @@ namespace SimpleVulkanRenderer {
             return false;
         });
 
-        float vertices[] = {
-            -0.5f, -0.5f, 0.0f,
-            0.5f, -0.5f, 0.0f,
-            0.0f, 0.5f, 0.0f,
+        m_EventBus.Subscribe<WindowResize>([this](const WindowResize& e) {
+            if (e.width <= 0 || e.height <= 0) {
+                m_Minimized = true;
+            } else {
+                m_Minimized = false;
+            }
+            return false;
+        });
+
+        Vertex vertices[] = {
+            Vertex { .Position = { -0.5f, -0.5f, 0.0f } },
+            Vertex { .Position = {  0.5f, -0.5f, 0.0f } },
+            Vertex { .Position = {  0.0f,  0.5f, 0.0f } },
         };
 
         m_VertexBuffer = VertexBuffer::Create(vertices, sizeof(vertices));
@@ -62,12 +72,16 @@ namespace SimpleVulkanRenderer {
 
             m_EventBus.DispatchAll();
 
-            Renderer::BeginFrame({ 0.0f, 0.0f, 0.0f, 0.f });
+            if (!m_Minimized)
+            {
+                Renderer::BeginFrame({ 0.0f, 0.0f, 0.0f, 0.f });
 
-            RendererCommand::SetShader(m_Shader);
-            RendererCommand::Draw(m_VertexBuffer);
+                RendererCommand::SetShader(m_Shader);
+                RendererCommand::SetViewport(0, 0, Window::Get()->GetWindowAttributes().width, Window::Get()->GetWindowAttributes().height);
+                RendererCommand::Draw(m_VertexBuffer);
 
-            Renderer::EndFrame();
+                Renderer::EndFrame();
+            }
         }
     }
 }

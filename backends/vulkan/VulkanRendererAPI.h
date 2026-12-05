@@ -3,7 +3,7 @@
 #include "RendererAPI.h"
 #include <vulkan/vulkan.hpp>
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     class VulkanRendererAPI : public RendererAPI {
     public:
@@ -30,13 +30,15 @@ namespace SimpleVulkanRenderer {
     private:
         static constexpr uint32_t MAX_FRAMES_IN_FLIGHT = 3;
 
-        uint32_t m_ImageIndex = -1;
+        uint32_t m_ImageIndex = 0;
         uint32_t m_FrameIndex = 0;
 
         std::array<vk::Fence, MAX_FRAMES_IN_FLIGHT> m_Fences;
         std::array<vk::Semaphore, MAX_FRAMES_IN_FLIGHT> m_AcquireSemaphores;
-        std::array<vk::Semaphore, MAX_FRAMES_IN_FLIGHT> m_RenderSemaphores;
+        std::vector<vk::Semaphore> m_RenderSemaphores;
 
-        std::array<std::vector<vk::CommandBuffer>, MAX_FRAMES_IN_FLIGHT> m_CommandBuffers;
+        std::array<vk::CommandBuffer, MAX_FRAMES_IN_FLIGHT> m_CommandBuffers;
+
+        bool m_SwapChainDirty = false;
     };
 }

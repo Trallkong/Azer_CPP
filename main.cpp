@@ -3,7 +3,7 @@
 
 #include "base/Application.h"
 
-using namespace SimpleVulkanRenderer;
+using namespace Azer;
 
 int main() {
     try {

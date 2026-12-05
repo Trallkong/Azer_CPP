@@ -5,7 +5,7 @@
 #include "VertexBuffer.h"
 #include "glm/glm.hpp"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     enum class GraphicsAPI { None = 0, OpenGL, Vulkan, DirectX };
 

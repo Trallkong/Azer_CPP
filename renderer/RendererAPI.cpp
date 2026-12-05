@@ -3,7 +3,7 @@
 #include "RendererCommand.h"
 #include "VulkanRendererAPI.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     Scope<RendererAPI> RendererCommand::s_RendererAPI = nullptr;
 

@@ -8,7 +8,7 @@
 #include "Application.h"
 #include "Logger.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     Window* Window::s_Instance = nullptr;
 
@@ -49,7 +49,11 @@ namespace SimpleVulkanRenderer {
 
         m_WindowHandle = window;
 
-
+        Application::Get()->GetEventBus().Subscribe<WindowResize>([this](const WindowResize& e) {
+            m_WindowAttributes.width = e.width;
+            m_WindowAttributes.height = e.height;
+            return false;
+        });
     }
 
     Window::~Window() {

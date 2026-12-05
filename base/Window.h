@@ -1,7 +1,7 @@
 #pragma once
 #include "Base.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     struct WindowAttributes
     {

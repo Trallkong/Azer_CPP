@@ -1,11 +1,11 @@
 cmake_minimum_required(VERSION 4.4)
-project(SimpleVulkanRenderer)
+project(Azer)
 
 set(CMAKE_CXX_STANDARD 26)
 
 find_package(Vulkan REQUIRED)
 
-add_executable(SimpleVulkanRenderer
+add_executable(Azer
         main.cpp
         base/Base.h
         base/Logger.h
@@ -42,8 +42,11 @@ add_executable(SimpleVulkanRenderer
 
 add_subdirectory(vendor)
 
-target_link_libraries(SimpleVulkanRenderer PRIVATE Vulkan::Vulkan vendor)
-target_include_directories(SimpleVulkanRenderer PRIVATE
+target_link_libraries(Azer PRIVATE Vulkan::Vulkan vendor)
+if(MINGW)
+    target_link_libraries(Azer PRIVATE stdc++exp)
+endif()
+target_include_directories(Azer PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/
     ${CMAKE_CURRENT_SOURCE_DIR}/base
     ${CMAKE_CURRENT_SOURCE_DIR}/backends

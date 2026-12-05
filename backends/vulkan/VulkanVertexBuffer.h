@@ -5,7 +5,7 @@
 #include "VertexBuffer.h"
 #include <vulkan/vulkan.hpp>
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     class VulkanVertexBuffer : public VertexBuffer
     {
@@ -15,8 +15,10 @@ namespace SimpleVulkanRenderer {
         ~VulkanVertexBuffer() override;
 
         [[nodiscard]] const vk::Buffer& GetBuffer() const { return m_Buffer; }
+        [[nodiscard]] uint32_t GetSize() const { return m_Size; }
 
     private:
+        uint32_t m_Size;
         vk::Buffer m_Buffer;
         vk::DeviceMemory m_Memory;
 

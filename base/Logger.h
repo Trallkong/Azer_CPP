@@ -3,7 +3,7 @@
 #include <chrono>
 #include <print>
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     class Logger
     {

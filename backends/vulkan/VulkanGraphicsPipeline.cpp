@@ -5,7 +5,7 @@
 #include "VulkanRendererContext.h"
 #include "Window.h"
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     VulkanGraphicsPipeline::VulkanGraphicsPipeline() {
         const auto& device = VulkanRendererContext::Get().GetDevice();
@@ -115,8 +115,8 @@ namespace SimpleVulkanRenderer {
         pipelineDynamicStateCreateInfo.pDynamicStates = dynamicStates.data();
 
         // 着色器阶段
-        auto vertCode = ReadSpvFile("/home/trallkong/CLionProjects/SimpleVulkanRenderer/shaders/vert.spv");
-        auto fragCode = ReadSpvFile("/home/trallkong/CLionProjects/SimpleVulkanRenderer/shaders/frag.spv");
+        auto vertCode = ReadSpvFile(R"(E:\Projects\GameEngine\Azer\shaders\vert.spv)");
+        auto fragCode = ReadSpvFile(R"(E:\Projects\GameEngine\Azer\shaders\frag.spv)");
 
         vk::ShaderModule vertShaderModule = CreateShaderModule(device, vertCode);
         vk::ShaderModule fragShaderModule = CreateShaderModule(device, fragCode);

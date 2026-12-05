@@ -7,7 +7,7 @@ namespace vk {
     class Pipeline;
 }
 
-namespace SimpleVulkanRenderer {
+namespace Azer {
 
     class VulkanGraphicsPipeline;
 
