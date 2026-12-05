@@ -1,0 +1,52 @@
+cmake_minimum_required(VERSION 4.4)
+project(SimpleVulkanRenderer)
+
+set(CMAKE_CXX_STANDARD 26)
+
+find_package(Vulkan REQUIRED)
+
+add_executable(SimpleVulkanRenderer
+        main.cpp
+        base/Base.h
+        base/Logger.h
+        base/Window.h
+        base/Window.cpp
+        base/Application.h
+        base/Application.cpp
+        base/Event.h
+        renderer/RendererAPI.h
+        renderer/RendererAPI.cpp
+        base/GLFW_EventBridge.h
+        renderer/VertexBuffer.h
+        renderer/VertexBuffer.cpp
+        renderer/RendererCommand.h
+        renderer/RendererContext.h
+        renderer/RendererContext.cpp
+        renderer/Renderer.h
+        renderer/Shader.h
+        renderer/Shader.cpp
+
+        backends/vulkan/VulkanVertexBuffer.h
+        backends/vulkan/VulkanVertexBuffer.cpp
+        backends/vulkan/VulkanRendererContext.h
+        backends/vulkan/VulkanRendererContext.cpp
+        backends/vulkan/VulkanRendererCommand.h
+        backends/vulkan/VulkanRendererCommand.cpp
+        backends/vulkan/VulkanRendererAPI.h
+        backends/vulkan/VulkanRendererAPI.cpp
+        backends/vulkan/VulkanGraphicsPipeline.h
+        backends/vulkan/VulkanGraphicsPipeline.cpp
+        backends/vulkan/VulkanShader.h
+        backends/vulkan/VulkanShader.cpp
+)
+
+add_subdirectory(vendor)
+
+target_link_libraries(SimpleVulkanRenderer PRIVATE Vulkan::Vulkan vendor)
+target_include_directories(SimpleVulkanRenderer PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/
+    ${CMAKE_CURRENT_SOURCE_DIR}/base
+    ${CMAKE_CURRENT_SOURCE_DIR}/backends
+    ${CMAKE_CURRENT_SOURCE_DIR}/backends/vulkan
+    ${CMAKE_CURRENT_SOURCE_DIR}/renderer
+)
