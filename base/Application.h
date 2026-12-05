@@ -3,6 +3,7 @@
 #include "RendererContext.h"
 #include "Window.h"
 #include "Event.h"
+#include "LayerStack.h"
 #include "Shader.h"
 
 #include "VertexBuffer.h"
@@ -16,6 +17,8 @@ namespace Azer {
         ~Application();
 
         void Run();
+
+        void PushLayer(Layer* layer);
 
         [[nodiscard]] EventBus<>& GetEventBus() { return m_EventBus; }
 
@@ -33,5 +36,7 @@ namespace Azer {
 
         Ref<VertexBuffer> m_VertexBuffer;
         Ref<Shader> m_Shader;
+
+        LayerStack m_LayerStack;
     };
 }

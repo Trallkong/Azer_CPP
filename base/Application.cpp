@@ -84,4 +84,9 @@ namespace Azer {
             }
         }
     }
+
+    void Application::PushLayer(Layer* layer) {
+        layer->OnAttached();
+        m_LayerStack.PushLayer(layer);
+    }
 }

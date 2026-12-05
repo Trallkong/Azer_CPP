@@ -14,9 +14,13 @@ add_executable(Azer
         base/Application.h
         base/Application.cpp
         base/Event.h
+        base/GLFW_EventBridge.h
+        base/Layer.h
+        base/LayerStack.h
+        base/LayerStack.cpp
+
         renderer/RendererAPI.h
         renderer/RendererAPI.cpp
-        base/GLFW_EventBridge.h
         renderer/VertexBuffer.h
         renderer/VertexBuffer.cpp
         renderer/RendererCommand.h
